@@ -1,12 +1,31 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "sqlite"
   url      = env("DATABASE_URL")
+}
+
+model MonitoredAPI {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  method    String   @default("GET")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  logs MonitoringLog[]
+}
+
+model MonitoringLog {
+  id           String   @id @default(cuid())
+  responseTime Int?
+  statusCode   Int?
+  isUp         Boolean
+  error        String?
+  checkedAt    DateTime @default(now())
+
+  apiId String
+  api   MonitoredAPI @relation(fields: [apiId], references: [id], onDelete: Cascade)
 }
