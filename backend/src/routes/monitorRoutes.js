@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-
+const { checkAPI } = require("../services/monitorService");
 const prisma = require("../config/db");
 
 // Register a new API to monitor
@@ -55,5 +55,56 @@ router.get("/", async (req, res) => {
         });
     }
 });
+// Manually check the health of a registered API
+router.post("/:id/check", async (req, res) => {
+    try {
+        const monitor = await prisma.monitoredAPI.findUnique({
+            where: {
+                id: req.params.id
+            }
+        });
 
+        if (!monitor) {
+            return res.status(404).json({
+                error: "Monitor not found"
+            });
+        }
+
+        const result = await checkAPI(monitor);
+
+        res.status(200).json({
+            message: "Health check completed",
+            result
+        });
+
+    } catch (error) {
+        console.error("Health check error:", error);
+
+        res.status(500).json({
+            error: "Failed to perform health check"
+        });
+    }
+});
+// Get health-check history for a monitor
+router.get("/:id/logs", async (req, res) => {
+    try {
+        const logs = await prisma.monitoringLog.findMany({
+            where: {
+                apiId: req.params.id
+            },
+            orderBy: {
+                checkedAt: "desc"
+            }
+        });
+
+        res.status(200).json(logs);
+
+    } catch (error) {
+        console.error("Error fetching monitoring logs:", error);
+
+        res.status(500).json({
+            error: "Failed to fetch monitoring history"
+        });
+    }
+});
 module.exports = router;
