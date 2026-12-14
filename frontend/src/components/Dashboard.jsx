@@ -13,7 +13,8 @@ import {
 import Sidebar from "./Sidebar";
 import StatCard from "./StatCard";
 import MonitorTable from "./MonitorTable";
-
+import AnalyticsChart from "./AnalyticsChart";
+import AddMonitor from "./AddMonitor";
 const API_URL = "http://localhost:5000/api";
 
 function Dashboard() {
@@ -92,13 +93,17 @@ function Dashboard() {
             </p>
           </div>
 
-          <button
-            onClick={fetchDashboardData}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
-          >
-            <RefreshCw size={17} />
-            Refresh
-          </button>
+          <div className="flex gap-3">
+  <AddMonitor onMonitorAdded={fetchDashboardData} />
+
+  <button
+    onClick={fetchDashboardData}
+    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
+  >
+    <RefreshCw size={17} />
+    Refresh
+  </button>
+</div>
         </div>
 
         {error && (
@@ -145,8 +150,11 @@ function Dashboard() {
               />
             </div>
 
-            <MonitorTable monitors={monitors} />
-
+            <MonitorTable
+  monitors={monitors}
+  onMonitorChanged={fetchDashboardData}
+/>
+            <AnalyticsChart monitors={monitors} />
             <div className="mt-6 text-sm text-slate-500 flex items-center gap-2">
               <Activity size={16} />
               Dashboard refreshes automatically every 30 seconds.
